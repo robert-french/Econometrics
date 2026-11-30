@@ -1,0 +1,546 @@
+# /// script
+# requires-python = ">=3.14,<3.15"
+# dependencies = [
+#     "marimo>=0.23.3,<0.25",
+#     "numpy",
+#     "pandas",
+#     "altair",
+#     "scipy",
+#     "pyarrow",
+# ]
+# ///
+
+import marimo
+
+__generated_with = "0.25.2"
+app = marimo.App(
+    app_title="Lecture 17: Binary Dependent Variable Regressions",
+    css_file="marimo-overrides.css",
+)
+
+
+@app.cell(hide_code=True)
+def _():
+    import marimo as mo
+    import numpy as np
+    import pandas as pd
+    import altair as alt
+    from scipy import stats
+
+    return alt, mo, np, pd, stats
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.sidebar(
+        [
+            mo.md(
+                '<div>'
+                '<a href="https://robert-french.github.io/Econometrics/" target="_self" style="display: flex; align-items: center; gap: 0.5em; margin: 0;">'
+                '<img src="https://robert-french.github.io/Econometrics/LMU_SquareOrig.png" alt="" style="height: 1.6em; width: auto; display: block;">'
+                '<span>ECON 3300 Course home</span>'
+                '</a>'
+                '</div>'
+            ),
+            mo.md(
+                r"""
+                <div style="font-weight: 700; font-size: 1.05em;">Course Outline</div>
+
+                1. <a href="https://robert-french.github.io/Econometrics/apps/Lec1Introduction.html" target="_self">Introduction</a>
+                2. <a href="https://robert-french.github.io/Econometrics/apps/Lec2RandomVariables.html" target="_self">Random Variables</a>
+                3. <a href="https://robert-french.github.io/Econometrics/apps/Lec3WorkingWithMultipleRandomVariables.html" target="_self">Multiple Random Variables</a>
+                4. <a href="https://robert-french.github.io/Econometrics/apps/Lec4EstimationHypothesisTestingAndConfidenceIntervals.html" target="_self">Estimation and Hypothesis Testing</a>
+                5. <a href="https://robert-french.github.io/Econometrics/apps/Lec5SimpleLinearRegression.html" target="_self">Simple Linear Regression</a>
+                6. <a href="https://robert-french.github.io/Econometrics/apps/Lec6OLSAssumptionsForCausalInference.html" target="_self">OLS Assumptions for Causal Inference</a>
+                7. <a href="https://robert-french.github.io/Econometrics/apps/Lec7InferenceInSimpleRegression.html" target="_self">Inference in Simple Regression</a>
+                8. <a href="https://robert-french.github.io/Econometrics/apps/Lec8MultipleRegression.html" target="_self">Multiple Regression</a>
+                9. <a href="https://robert-french.github.io/Econometrics/apps/Lec9ControlVariablesAndInference.html" target="_self">Control Variables and Inference</a>
+                10. <a href="https://robert-french.github.io/Econometrics/apps/Lec10ReadingRegressionTables.html" target="_self">Reading Regression Tables</a>
+                11. <a href="https://robert-french.github.io/Econometrics/apps/Lec11NonlinearRegressionPolynomials.html" target="_self">Nonlinear Regression: Polynomials</a>
+                12. <a href="https://robert-french.github.io/Econometrics/apps/Lec12NonlinearRegressionLogarithms.html" target="_self">Nonlinear Regression: Logarithms</a>
+                13. <a href="https://robert-french.github.io/Econometrics/apps/Lec13NonlinearRegressionInteractionTerms.html" target="_self">Nonlinear Regression: Interaction Terms</a>
+                14. <a href="https://robert-french.github.io/Econometrics/apps/Lec14InternalAndExternalValidity.html" target="_self">Internal and External Validity</a>
+                15. <a href="https://robert-french.github.io/Econometrics/apps/Lec15PanelDataI.html" target="_self">Panel Data I</a>
+                16. <a href="https://robert-french.github.io/Econometrics/apps/Lec16PanelDataII.html" target="_self">Panel Data II</a>
+                17. **[Binary Dependent Variable Regressions](#top)**
+                    1. [The linear probability model](#sec1)
+                    1. [The probit and logit models](#sec2)
+                    1. [Marginal effects](#sec3)
+                18. <span class="soon">Experiments</span>
+                19. <span class="soon">Quasi-Experiments</span>
+                """
+            ),
+        ],
+        width="350px",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.hstack(
+        [
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec16PanelDataII.html" target="_self">← Lecture 16</a>'),
+            mo.md('<span class="nav-soon">Lecture 18 (coming soon)</span>'),
+        ],
+        justify="space-between", align="center",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <a id="top"></a>
+    # Lecture 17: Binary Dependent Variable Regressions
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    # Same-page (#fragment) links must stay plain markdown links with no inline
+    # style and no styled wrapper; see the note in Lec14.
+    mo.md(r"""
+    ## Contents
+
+    17.1 [The linear probability model](#sec1)<br>
+    17.2 [The probit and logit models](#sec2)<br>
+    17.3 [Marginal effects](#sec3)
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <a id="sec1"></a>
+    ## 17.1 The linear probability model
+
+    Every dependent variable we have studied so far has been a quantity, such as a wage, a test score, or a crop yield. Sometimes, however, we want to answer a yes-or-no question. Did a learner driver pass their driving test? Did a bank approve a loan? Did a worker accept a job offer? We record the answer as a *binary dependent variable*, equal to 1 for yes and 0 for no.
+
+    Throughout this lecture, we use a simulated survey of 500 people who took a driving test. For each test taker, we observe two variables:
+
+    - $\text{Pass}_i$ equals 1 if test taker $i$ passed the driving test and 0 if they failed.
+    - $\text{Hours}_i$ is the number of hours they practiced driving before the test.
+
+    In the survey, 44 percent of test takers passed, so the sample average of $\text{Pass}_i$ is 0.44. We would like to know how the probability of passing changes with the hours of practice. We can estimate this relationship by regressing $\text{Pass}_i$ on $\text{Hours}_i$ using OLS:
+
+    $$
+    \text{Pass}_i = \beta_0 + \beta_1 \, \text{Hours}_i + u_i .
+    $$
+
+    With a binary dependent variable, we call this a *linear probability model*. The same reasoning that connects the sample average to the share who passed also applies at any given number of hours. In the population, the conditional expectation of a binary variable, $\mathbb{E}[Y \mid X]$, equals the probability that $Y = 1$ at that value of $X$.<sup><a id="fnref1" href="#fn1">1</a></sup>
+
+    At test taker $i$'s hours of practice, the height of the fitted line, $\hat{Y}_i$, gives the predicted probability that test taker $i$ passes. The slope of the regression line estimates how much that probability changes with each additional hour of practice. Multiplying the slope by 100 expresses the change in *percentage points*.
+
+    For the test takers in our survey, the estimated equation is
+
+    $$
+    \widehat{\text{Pass}} = -0.54 + 0.052 \, \text{Hours}.
+    $$
+
+    After 15 hours of practice, the predicted probability of a test taker passing is $-0.54 + 0.052 \times 15 = 0.24$; the model predicts that about 24 percent of test takers with this much practice will pass. Each additional hour of practice is associated with a 5.2 percentage point increase in the predicted probability of passing. We can construct confidence intervals and test hypotheses just as we do in other OLS regressions.
+
+    In the chart below, each dot represents one test taker. We spread the dots slightly around 1 (passed) and 0 (failed) so that overlapping observations are easier to see. The orange line gives the predicted probability of passing at each number of hours of practice.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(np, stats):
+    # Simulated survey of 500 people who took a driving test. Hours is the
+    # number of hours they practiced beforehand; the true probability of
+    # passing follows a probit curve, so the probit model is correctly
+    # specified and the logit model is very close.
+    # Fixed seed: the prose quotes the estimates below.
+    _rng = np.random.default_rng(1707)
+    _n = 500
+    drv_hours = np.clip(np.round(_rng.normal(19.0, 5.0, _n), 1), 8.0, 32.0)
+    _p_true = stats.norm.cdf(-3.0 + 0.15 * drv_hours)
+    drv_pass = (_rng.uniform(size=_n) >= 1.0 - _p_true).astype(float)
+    # Vertical jitter for display only, so overlapping dots stay visible.
+    drv_jitter = _rng.uniform(-0.035, 0.035, _n)
+
+    _X = np.column_stack([np.ones(_n), drv_hours])
+
+    # Linear probability model: OLS.
+    _b_lpm = np.linalg.solve(_X.T @ _X, _X.T @ drv_pass)
+
+    # Probit and logit by maximum likelihood (Fisher scoring).
+    def _mle(_kind):
+        _beta = np.zeros(2)
+        for _ in range(50):
+            _xb = _X @ _beta
+            if _kind == "probit":
+                _p = stats.norm.cdf(_xb)
+                _d = stats.norm.pdf(_xb)
+            else:
+                _p = 1.0 / (1.0 + np.exp(-_xb))
+                _d = _p * (1.0 - _p)
+            _w = _d**2 / (_p * (1.0 - _p))
+            _score = _X.T @ (_d * (drv_pass - _p) / (_p * (1.0 - _p)))
+            _step = np.linalg.solve((_X.T * _w) @ _X, _score)
+            _beta = _beta + _step
+            if np.abs(_step).max() < 1e-10:
+                break
+        return _beta
+
+    drv_fits = {
+        "Linear probability model": _b_lpm,
+        "Probit model": _mle("probit"),
+        "Logit model": _mle("logit"),
+    }
+    return drv_fits, drv_hours, drv_jitter, drv_pass
+
+
+@app.cell(hide_code=True)
+def _(alt, drv_hours, drv_jitter, drv_pass, pd):
+    # Layers shared by the static chart in Section 17.1 and the interactive
+    # chart in Section 17.2: the test takers, jittered slightly around 0 and 1,
+    # and dashed guides at probabilities of 0 and 1.
+    drv_xmin, drv_ymin = 7.0, -0.2
+    drv_xsc = alt.Scale(domain=[drv_xmin, 33.0], nice=False)
+    drv_ysc = alt.Scale(domain=[drv_ymin, 1.2], nice=False)
+    drv_pts = (
+        alt.Chart(pd.DataFrame({"hours": drv_hours, "passed": drv_pass + drv_jitter}))
+        .mark_circle(size=16, opacity=0.3, color="#1f4e79")
+        .encode(
+            x=alt.X("hours:Q", scale=drv_xsc, title="Hours of practice before the test"),
+            y=alt.Y("passed:Q", scale=drv_ysc, title="Passed the driving test (1 = yes, 0 = no)",
+                    axis=alt.Axis(values=[0, 0.2, 0.4, 0.6, 0.8, 1.0])),
+        )
+    )
+    drv_bounds = (
+        alt.Chart(pd.DataFrame({"y": [0.0, 1.0]}))
+        .mark_rule(color="#9aa5b1", strokeDash=[4, 3])
+        .encode(y=alt.Y("y:Q", scale=drv_ysc))
+    )
+    return drv_bounds, drv_pts, drv_xmin, drv_xsc, drv_ymin, drv_ysc
+
+
+@app.cell(hide_code=True)
+def _(alt, drv_bounds, drv_fits, drv_pts, drv_xsc, drv_ysc, mo, np, pd):
+    # Static chart: the data and the fitted linear probability model only.
+    _b0, _b1 = drv_fits["Linear probability model"]
+    _gx = np.array([8.0, 32.0])
+    _line = (
+        alt.Chart(pd.DataFrame({"hours": _gx, "p": _b0 + _b1 * _gx}))
+        .mark_line(color="orange", size=3, clip=True)
+        .encode(x=alt.X("hours:Q", scale=drv_xsc), y=alt.Y("p:Q", scale=drv_ysc))
+    )
+    _chart = alt.layer(drv_bounds, drv_pts, _line).properties(width=560, height=360)
+    _caption = mo.md(
+        "<span style='display:block;margin:0.2rem auto 1rem;max-width:560px;"
+        "font-size:0.85rem;line-height:1.45;color:#6b7280;text-align:center;'>"
+        rf"The fitted line is $\widehat{{\text{{Pass}}}} = {_b0:.2f} + {_b1:.3f} \, \text{{Hours}}$. "
+        "The dashed lines mark probabilities of 0 and 1."
+        "</span>"
+    )
+    mo.vstack([_chart, _caption], align="center")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The line appears to describe how the probability of passing varies with hours of practice near the middle of the chart quite well. However, the line does a poor job of predicting whether someone passes after very few or very many hours of practice. The line predicts that an individual will pass with a probability of $-0.02$ after 10 hours of practice and 1.02 after 30 hours. These predictions are clearly unreasonable as probabilities must always lie between $0$ and $1$! The rest of the lecture notebook introduces two models that fix this problem with the linear probability model.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <a id="sec2"></a>
+    ## 17.2 The probit and logit models
+
+    The linear probability model predicts the probability that $Y=1$ by fitting a straight line. Because the line has a constant slope, its predictions can rise above 1 or fall below 0. How can we adapt the model so that its predictions stay between 0 and 1?
+
+    To adapt the model, we start with the same linear combination of independent variables as before. We call it the *index* and denote it by $z$:
+
+    $$
+    z = \beta_0 + \beta_1 X_1 + \dots + \beta_k X_k.
+    $$
+
+    Think of the index as a score. A higher score means that $Y=1$ is more likely, but the score itself can take any value. We can then use a function, which we denote by $G$, to convert the score into a predicted probability.
+
+    $$
+    \mathbb{P}(Y=1 \mid X_1,\dots,X_k) = G(z).
+    $$
+
+    What should the function $G$ look like? First, its output must lie between 0 and 1. Second, it should rise with the score, since a higher score means that $Y=1$ is more likely.
+
+    An S-shaped curve meets both requirements. S-shaped curves start near 0, rise most steeply in the middle, and level off near 1. In our example, an extra hour of practice changes the predicted probability of passing the driver's test very little for someone who is almost certain to pass or fail. It makes a larger difference for someone in between. The probit and logit models each use a different S-shaped function for $G$.<sup><a id="fnref2" href="#fn2">2</a></sup>
+
+    ### <span style="color:#0b68cb">The probit model</span>
+
+    The *probit model* uses the standard normal cumulative distribution function (CDF), $\Phi$, as the $G$ function. We used the standard normal CDF to compute p-values in Lecture 4. Here we treat the index $z$ as a z-score, and $\Phi(z)$ gives the area under the standard normal curve to its left. For our test takers, the estimated model is
+
+    $$
+    \widehat{\mathbb{P}}(\text{Pass} = 1 \mid \text{Hours}) = \Phi\big(-3.37 + 0.168 \, \text{Hours}\big).
+    $$
+
+    Return to the test taker with 15 hours of practice. First, calculate the index, $\hat{z} = -3.37 + 0.168 \times 15 = -0.85$. Next, find the area to the left of $-0.85$ in the standard normal distribution. The table in the appendix to Lecture 4 gives $\Phi(-0.85) = 0.1977$. Our predicted probability of passing is therefore about 20 percent. That table lists only negative values of $z$. When the index is positive, use the symmetry of the standard normal curve, $\Phi(z) = 1 - \Phi(-z)$.
+
+    ### <span style="color:#0b68cb">The logit model</span>
+
+    The *logit model* uses the CDF of the standard logistic distribution as the $G$ function. We can compute the probability directly on a calculator using
+
+    $$
+    \text{Logistic}(z) = \frac{1}{1 + e^{-z}} .
+    $$
+
+    When $z$ is large and negative, $e^{-z}$ is large, so $\text{Logistic}(z)$ is close to 0. When $z$ is large and positive, $e^{-z}$ is close to 0, so $\text{Logistic}(z)$ is close to 1. For our test takers, the estimated model is
+
+    $$
+    \widehat{\mathbb{P}}(\text{Pass} = 1 \mid \text{Hours}) = \text{Logistic}\big(-5.68 + 0.283 \, \text{Hours}\big).
+    $$
+
+    After 15 hours of practice, the estimated logit index is $\hat{z} = -5.68 + 0.283 \times 15 = -1.435$. Substituting this value into the logistic formula gives
+
+    $$
+    \text{Logistic}(-1.435) = \frac{1}{1 + e^{1.435}} = \frac{1}{1 + 4.200} = 0.192 .
+    $$
+
+    Logit predicts a 19 percent probability of passing, close to the 20 percent we obtained with probit. The coefficients on hours look quite different because the two models measure the index on different scales. To compare what the models say about practice, we can ask how much each model's predicted probability changes over the same increase in hours.
+
+    The chart below shows the fitted models for our test takers. Choose a model from the menu and move your mouse along the fitted line or curve to read off the predicted probability at any number of hours. At 15 hours, the probit and logit models give the two probabilities we just computed.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    model_pick = mo.ui.dropdown(
+        options=["Linear probability model", "Probit model", "Logit model"],
+        value="Linear probability model",
+        label="Which model should we fit?",
+    )
+    model_pick
+    return (model_pick,)
+
+
+@app.cell(hide_code=True)
+def _(
+    alt,
+    drv_bounds,
+    drv_fits,
+    drv_pts,
+    drv_xmin,
+    drv_xsc,
+    drv_ymin,
+    drv_ysc,
+    mo,
+    model_pick,
+    np,
+    pd,
+    stats,
+):
+    _pick = model_pick.value
+    _b0, _b1 = drv_fits[_pick]
+
+    def _predict(_r):
+        _z = _b0 + _b1 * _r
+        if _pick == "Probit model":
+            return stats.norm.cdf(_z)
+        if _pick == "Logit model":
+            return 1.0 / (1.0 + np.exp(-_z))
+        return _z
+
+    # The fitted model on a fine grid of hours. The same grid drives the
+    # mouse-over readout, which is handled entirely in the browser.
+    _g = np.round(np.arange(8.0, 32.0001, 0.1), 1)
+    _p = _predict(_g)
+    _grid = pd.DataFrame({
+        "hours": _g,
+        "p": _p,
+        "floor": drv_ymin,
+        "left": drv_xmin,
+        "label": [
+            f"{_r:.1f} hours of practice: predicted probability {_q:.2f}"
+            for _r, _q in zip(_g, _p)
+        ],
+    })
+    _curve = (
+        alt.Chart(_grid)
+        .mark_line(color="orange", size=3, clip=True)
+        .encode(x=alt.X("hours:Q", scale=drv_xsc), y=alt.Y("p:Q", scale=drv_ysc))
+    )
+
+    _hover = alt.selection_point(
+        fields=["hours"], nearest=True, on="mouseover", clear="mouseout", empty=False,
+    )
+    _catch = (
+        alt.Chart(_grid)
+        .mark_point(opacity=0)
+        .encode(x=alt.X("hours:Q", scale=drv_xsc))
+        .add_params(_hover)
+    )
+    _vline = (
+        alt.Chart(_grid)
+        .mark_rule(color="#374151", strokeDash=[5, 3], clip=True)
+        .encode(x=alt.X("hours:Q", scale=drv_xsc), y=alt.Y("floor:Q", scale=drv_ysc), y2="p:Q")
+        .transform_filter(_hover)
+    )
+    _hline = (
+        alt.Chart(_grid)
+        .mark_rule(color="#374151", strokeDash=[5, 3], clip=True)
+        .encode(x=alt.X("left:Q", scale=drv_xsc), x2="hours:Q", y=alt.Y("p:Q", scale=drv_ysc))
+        .transform_filter(_hover)
+    )
+    _dot = (
+        alt.Chart(_grid)
+        .mark_circle(size=90, color="#374151", opacity=1, clip=True)
+        .encode(x=alt.X("hours:Q", scale=drv_xsc), y=alt.Y("p:Q", scale=drv_ysc))
+        .transform_filter(_hover)
+    )
+    _readout = (
+        alt.Chart(_grid)
+        .mark_text(align="left", baseline="top", fontSize=13, fontWeight="bold", color="#374151")
+        .encode(x=alt.value(8), y=alt.value(8), text="label:N")
+        .transform_filter(_hover)
+    )
+
+    _chart = alt.layer(
+        drv_bounds, drv_pts, _curve, _vline, _hline, _dot, _readout, _catch
+    ).properties(width=560, height=360)
+
+    if _pick == "Linear probability model":
+        _eq = rf"$\widehat{{\text{{Pass}}}} = {_b0:.2f} + {_b1:.3f} \, \text{{Hours}}$"
+        _msg = (
+            f"The fitted line predicts a probability below 0 with fewer than about "
+            f"{-_b0 / _b1:.1f} hours of practice and a probability above 1 with more "
+            f"than about {(1.0 - _b0) / _b1:.1f} hours."
+        )
+    elif _pick == "Probit model":
+        _eq = (
+            rf"$\widehat{{\mathbb{{P}}}}(\text{{Pass}} = 1 \mid \text{{Hours}}) = "
+            rf"\Phi({_b0:.2f} + {_b1:.3f} \, \text{{Hours}})$"
+        )
+        _msg = (
+            "The fitted curve stays between 0 and 1 at every number of hours. It is steepest "
+            "near the middle of the data and flattens out at very few and very many hours."
+        )
+    else:
+        _eq = (
+            rf"$\widehat{{\mathbb{{P}}}}(\text{{Pass}} = 1 \mid \text{{Hours}}) = "
+            rf"\text{{Logistic}}({_b0:.2f} + {_b1:.3f} \, \text{{Hours}})$"
+        )
+        _msg = (
+            "The fitted curve again stays between 0 and 1. Switch between the probit "
+            "and logit models and the two curves are almost impossible to tell apart."
+        )
+    _caption = mo.md(
+        "<span style='display:block;margin:0.2rem auto 1rem;max-width:560px;"
+        "font-size:0.85rem;line-height:1.45;color:#6b7280;text-align:center;'>"
+        + _eq + ". " + _msg + "</span>"
+    )
+    mo.vstack([_chart, _caption], align="center")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <a id="sec3"></a>
+    ## 17.3 Marginal effects
+
+    In the linear probability model, the slope tells us directly how much the predicted probability changes for a one-unit increase in $X_1$, holding the other variables fixed. In probit and logit, $\beta_1$ gives the corresponding change in the index $z$. Because both choices of $G$ increase with $z$, the sign of the coefficient tells us the direction of the change in probability. In our example, the coefficients on hours are positive and so predict a higher probability of passing with more practice.
+
+    To know how much higher the probability of passing is as hours of practice increase, we must first choose a starting value for $X_1$ and the size of the increase, which we denote by $\Delta$. Hold the other variables fixed, compute the predicted probability at each value, and subtract the starting probability from the new one. The *marginal effect* of this discrete change is
+
+    $$
+    \widehat{\text{Marginal effect}} = G\big(\hat{\beta}_0 + \hat{\beta}_1 (X_1 + \Delta) + \dots + \hat{\beta}_k X_k\big) - G\big(\hat{\beta}_0 + \hat{\beta}_1 X_1 + \dots + \hat{\beta}_k X_k\big).
+    $$
+
+    Consider 5 additional hours of practice, from 15 to 20. In the probit model, $\hat{z}$ rises from $-0.85$ to $-3.37 + 0.168 \times 20 = -0.01$. The predicted probability rises from $\Phi(-0.85) = 0.1977$ to $\Phi(-0.01) = 0.4960$. Subtracting the starting probability gives a marginal effect of about $0.298$, an increase of roughly 30 percentage points.
+
+    Now consider the same 5-hour increase starting at 10 hours. The marginal effect is about $0.152$, an increase of only 15 percentage points. With so few hours of practice, the predicted probability of passing is still low and the probit curve is flatter. A marginal effect in either nonlinear model therefore depends on both the size of the change and the starting values. Report both.
+
+    Use the chart at the end of Section 17.2 to compare the two 5-hour increases. For each model, read off the predicted probabilities at 10, 15, and 20 hours. Subtract the probabilities for each pair of neighboring values. Which model gives the same change over both intervals?
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.callout(
+        mo.md(
+            "**Terms:** binary dependent variable, linear probability model, "
+            "percentage point, index, maximum likelihood estimation, probit model, "
+            "logit model, marginal effect.\n\n"
+
+            "**Concepts:** Explain why the mean of a binary outcome is a probability. "
+            "Interpret a linear probability model's slope in percentage points and explain "
+            "why its predictions can fall outside the range from 0 to 1.\n\n"
+            "For probit and logit, explain how a cumulative distribution function turns "
+            "the index into a probability. Compute the index, then use the standard normal "
+            "table for probit or the logistic formula for logit. Interpret the sign and "
+            "statistical significance of the coefficient. To find the marginal effect of a "
+            "given increase, compare two predicted probabilities and explain why the "
+            "starting values matter."
+        ),
+        title="Key terms and concepts",
+        kind="info",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ---
+
+    <span id="fn1" style="display:block;font-size:0.9rem;">**1.** We can apply the expected value formula from Section 2.3 of Lecture 2 to the two possible outcomes. We get $\mathbb{E}[Y \mid X] = 0 \cdot \mathbb{P}(Y = 0 \mid X) + 1 \cdot \mathbb{P}(Y = 1 \mid X) = \mathbb{P}(Y = 1 \mid X)$. The linear probability model therefore models the probability that $Y = 1$ with the linear equation $\beta_0 + \beta_1 X$. <a href="#fnref1" title="Back to text">&#8617;</a></span>
+
+    <span id="fn2" style="display:block;font-size:0.9rem;">**2.** Because $G$ is not a straight line, we cannot estimate the coefficients of the probit and logit models by OLS. Statistical software instead uses *maximum likelihood estimation*, which chooses the coefficients that make the pattern of zeros and ones we observe in the data as likely as possible. The details are beyond the scope of this course. The output looks like that of any other regression, with a coefficient estimate and a standard error for each independent variable, so we can test hypotheses and construct confidence intervals as before. <a href="#fnref2" title="Back to text">&#8617;</a></span>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    # One paragraph per vstack item so the accordion's spacing follows the
+    # uniform gap, as in the Lecture 15 and 16 appendices. Equations are
+    # rendered as \displaystyle inline math in a styled block instead of $$
+    # display math, whose default margins are too large inside the accordion.
+    _bonus = mo.md(r"""This appendix is optional and will not be tested.""")
+
+    _p1 = mo.md(r"""**Odds and log-odds.** We used differences in predicted probabilities to interpret the logit model in Section 17.3. To interpret the coefficient itself, it helps to express the same probabilities in terms of *odds*. To find the odds of an event, divide the probability that it happens by the probability that it does not.""")
+    _eq1 = mo.md(
+        r"""<span style='display:block;text-align:center;margin:0.8rem auto 0.25rem;'>$\displaystyle \text{Odds} = \frac{\mathbb{P}(Y = 1 \mid X)}{1 - \mathbb{P}(Y = 1 \mid X)}.$</span>"""
+    )
+    _p2 = mo.md(r"""If a test taker has an 80 percent probability of passing, the odds of passing are $0.80 / 0.20 = 4$, or four to one. Passing is four times as likely as failing. At a probability of 50 percent, passing and failing are equally likely, so the odds are one to one.""")
+
+    _p3 = mo.md(r"""In the logit model, the probability that $Y = 1$ is $1 / (1 + e^{-z})$, where $z = \beta_0 + \beta_1 X_1 + \dots + \beta_k X_k$. The probability that $Y = 0$ is the remainder, $e^{-z} / (1 + e^{-z})$. When we divide the first probability by the second, the common denominator cancels and the odds simplify to $e^{z}$. Taking the natural logarithm gives the *log-odds*.""")
+    _eq2 = mo.md(
+        r"""<span style='display:block;text-align:center;margin:0.8rem auto 0.25rem;'>$\displaystyle \ln\left(\frac{\mathbb{P}(Y = 1 \mid X)}{1 - \mathbb{P}(Y = 1 \mid X)}\right) = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \dots + \beta_k X_k.$</span>"""
+    )
+    _p4 = mo.md(r"""The log-odds equal the index $z$. Holding the other variables fixed, a one-unit increase in $X_1$ changes the log-odds by $\beta_1$ and multiplies the odds by $e^{\beta_1}$. In our example, each additional hour of practice is associated with a 0.283 increase in the log-odds of passing. Since $e^{0.283} \approx 1.33$, the predicted *odds* of passing rise by about 33 percent at any starting number of hours. The corresponding change in *probability* depends on the starting number of hours, as we saw in Section 17.3.""")
+
+    _p5 = mo.md(r"""Applied studies, especially in medicine and public health, often report results in terms of odds or log-odds. Marginal effects let us express the same model's predictions in percentage points, which are often easier to interpret.""")
+
+    mo.accordion({
+        "## Appendix": mo.vstack(
+            [_bonus, _p1, _eq1, _p2, _p3, _eq2, _p4, _p5],
+            gap=1,
+        ),
+    })
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.hstack(
+        [
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec16PanelDataII.html" target="_self">← Lecture 16</a>'),
+            mo.md('<span class="nav-soon">Lecture 18 (coming soon)</span>'),
+        ],
+        justify="space-between", align="center",
+    )
+    return
+
+
+if __name__ == "__main__":
+    app.run()
