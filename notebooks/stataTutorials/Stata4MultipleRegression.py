@@ -46,7 +46,7 @@ def _(mo):
                     1. [Why did the coefficients change?](#sec3)
                     1. [Education as a categorical variable](#sec4)
                 5. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata5NonlinearRegression.html" target="_self">Nonlinear Regression</a>
-                6. <span class="soon">Panel Data</span>
+                6. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata6PanelData.html" target="_self">Panel Data</a>
                 """
             ),
         ],

@@ -44,7 +44,7 @@ STATA_TUTORIALS = [
     (3, "Simple Regression", "Stata3SimpleRegression"),
     (4, "Multiple Regression", "Stata4MultipleRegression"),
     (5, "Nonlinear Regression", "Stata5NonlinearRegression"),
-    (6, "Panel Data", None),
+    (6, "Panel Data", "Stata6PanelData"),
 ]
 
 LECTURES = [

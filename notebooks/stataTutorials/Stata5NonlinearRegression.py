@@ -47,7 +47,7 @@ def _(mo):
                     1. [A quadratic in experience](#sec3)
                     1. [Logarithms](#sec4)
                     1. [Interaction terms](#sec5)
-                6. <span class="soon">Panel Data</span>
+                6. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata6PanelData.html" target="_self">Panel Data</a>
                 """
             ),
         ],
@@ -61,7 +61,7 @@ def _(mo):
     mo.hstack(
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata4MultipleRegression.html" target="_self">← Stata Tutorial 4</a>'),
-            mo.md('<span class="nav-soon">Stata Tutorial 6 (coming soon)</span>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata6PanelData.html" target="_self">Stata Tutorial 6 →</a>'),
         ],
         justify="space-between", align="center",
     )
@@ -379,7 +379,7 @@ def _(mo):
     mo.hstack(
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata4MultipleRegression.html" target="_self">← Stata Tutorial 4</a>'),
-            mo.md('<span class="nav-soon">Stata Tutorial 6 (coming soon)</span>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata6PanelData.html" target="_self">Stata Tutorial 6 →</a>'),
         ],
         justify="space-between", align="center",
     )
