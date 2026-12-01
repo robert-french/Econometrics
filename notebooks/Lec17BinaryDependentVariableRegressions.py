@@ -81,6 +81,7 @@ def _(mo):
     mo.hstack(
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec16PanelDataII.html" target="_self">← Lecture 16</a>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/pdf/Lec17BinaryDependentVariableRegressions.pdf" target="_blank">Download PDF</a>'),
             mo.md('<span class="nav-soon">Lecture 18 (coming soon)</span>'),
         ],
         justify="space-between", align="center",

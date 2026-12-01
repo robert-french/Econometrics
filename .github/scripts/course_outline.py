@@ -64,7 +64,7 @@ LECTURES = [
     (14, "Internal and External Validity", "Lec14InternalAndExternalValidity"),
     (15, "Panel Data I", "Lec15PanelDataI"),
     (16, "Panel Data II", "Lec16PanelDataII"),
-    (17, "Binary Dependent Variable Regressions", None),
+    (17, "Binary Dependent Variable Regressions", "Lec17BinaryDependentVariableRegressions"),
     (18, "Experiments", None),
     (19, "Quasi-Experiments", None),
 ]
