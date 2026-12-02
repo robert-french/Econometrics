@@ -123,7 +123,7 @@ def _(mo):
     Throughout this lecture, we will use a survey of 500 people who took a driving test. For each test taker, we observe two variables:
 
     - $\text{Pass}_i$ is a binary variable that equals 1 if test taker $i$ passed the driving test and 0 if they failed.
-    - $\text{Hours}_i$ is the number of hours they practiced driving before the test.
+    - $\text{Hours}_i$ is a continuous variable recording the number of hours they practiced driving before the test.
 
     In the survey, 44 percent of test takers passed, so the sample average of the $\text{Pass}_i$ variable is 0.44. Suppose we would like to know how the probability of passing changes with the hours of practice. We can estimate this relationship by regressing $\text{Pass}_i$ on $\text{Hours}_i$ using OLS:
 
@@ -131,7 +131,7 @@ def _(mo):
     \text{Pass}_i = \beta_0 + \beta_1 \, \text{Hours}_i + u_i .
     $$
 
-    With a binary dependent variable, we call this a *linear probability model*.<sup><a id="fnref1" href="#fn1">1</a></sup> At test taker $i$'s hours of practice, the height of the fitted line, $\hat{Y}_i$, gives the predicted probability that test taker $i$ passes. The slope of the regression line estimates how much that probability changes with each additional hour of practice. Multiplying the slope by 100 expresses the change in percentage points.
+    With a binary dependent variable, we call this a *linear probability model*.<sup><a id="fnref1" href="#fn1">1</a></sup> At test taker $i$'s hours of practice, the height of the fitted line, $\hat{Y}_i$, gives the predicted *probability* that test taker $i$ passes. The slope of the regression line estimates how much that probability changes with each additional hour of practice. Multiplying the slope by 100 expresses the change in percentage points.
 
     For the test takers in our survey, the estimated equation is
 
@@ -243,7 +243,7 @@ def _(alt, drv_bounds, drv_fits, drv_pts, drv_xsc, drv_ysc, mo, np, pd):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The line appears to describe how the probability of passing varies with hours of practice near the middle of the chart quite well. However, the line does a poor job of predicting whether someone passes after very few or very many hours of practice. The line predicts that an individual will pass with a probability of $-0.02$ after 10 hours of practice and 1.02 after 30 hours. These predictions are clearly unreasonable as probabilities must always lie between $0$ and $1$! The rest of the lecture notebook introduces two models that fix this problem with the linear probability model.
+    The line describes how the probability of passing varies with hours of practice near the middle of the chart quite well. However, the line does a poor job of predicting whether someone passes after very few or very many hours of practice. Indeed, the line predicts that an individual will pass with a probability of $-0.02$ after 10 hours of practice and 1.02 after 30 hours. These predictions are clearly unreasonable as probabilities must always lie between $0$ and $1$! The rest of the lecture notebook introduces two models that fix this problem with the linear probability model.
     """)
     return
 
@@ -254,13 +254,13 @@ def _(mo):
     <a id="sec2"></a>
     ## 17.2 The probit and logit models
 
-    The linear probability model's predictions can fall outside the range from 0 to 1 because it fits a straight line, which has the same slope everywhere. To keep predicted probabilities between 0 and 1, we start with the same linear combination of independent variables as before. We call it the *index* and denote it by $z$:
+    In the linear probability model, each additional hour of practice increases the predicted probability of passing the test by the same number of percentage points. If we extend that line far enough, the predicted probability can exceed 1 or fall below 0. The probit and logit models keep predicted probabilities between 0 and 1 by computing them in two steps. The first step is to combine the independent variables into a single number called the *index*, which we denote by $z$.
 
     $$
     z = \beta_0 + \beta_1 X_1 + \dots + \beta_k X_k.
     $$
 
-    Think of the index as a score. A higher score means that $Y=1$ is more likely, but the score itself can take any value. We can then use a function, which we denote by $G$, to convert the score into a predicted probability.
+    The second step is to use a function $G$ to convert the index into the predicted probability that $Y=1$. Think of the index as a score. The score can take any value, but $G$ always turns the index into a probability between 0 and 1. A higher score gives a higher predicted probability. In our example, this means that a test taker with a higher index is more likely to pass the test.
 
     $$
     \mathbb{P}(Y=1 \mid X_1,\dots,X_k) = G(z).
@@ -268,7 +268,7 @@ def _(mo):
 
     What should the function $G$ look like? First, its output must lie between 0 and 1. Second, it should rise with the score, since a higher score means that $Y=1$ is more likely.
 
-    A curve that meets both requirements starts near 0, rises most steeply in the middle, and levels off near 1, like a stretched letter S. This shape makes sense in our example. An extra hour of practice changes the probability of passing very little for someone who is almost certain to fail or almost certain to pass, and much more for someone in between. The probit and logit models each use a different S-shaped curve for $G$.<sup><a id="fnref2" href="#fn2">2</a></sup>
+    A curve that meets both requirements starts near 0, rises most steeply in the middle, and levels off near 1, like a horizontally-stretched letter S. This shape makes sense in our example. An extra hour of practice changes the probability of passing very little for someone who is almost certain to fail or almost certain to pass, and much more for someone in between. The probit and logit models each use a different S-shaped curve for $G$.<sup><a id="fnref2" href="#fn2">2</a></sup>
 
     ### <span style="color:#0b68cb">The probit model</span>
 
@@ -300,7 +300,7 @@ def _(mo):
     \text{Logistic}(-1.435) = \frac{1}{1 + e^{1.435}} = \frac{1}{1 + 4.200} = 0.192 .
     $$
 
-    Logit predicts a 19 percent probability of passing, close to the 20 percent we obtained with probit. The coefficients on hours look quite different because the two models measure the index on different scales. To compare what the models say about practice, we can ask how much each model's predicted probability changes over the same increase in hours.
+    The logit model predicts a 19 percent probability of passing, close to the 20 percent we obtained with the probit model. The coefficients on hours look quite different because the two models measure the index on different scales. To compare what the models say about the relationship between practice and passing probabilities, we can compare how much each model's predicted probability changes over the same increase in hours practiced.
 
     The chart below shows the fitted models for our test takers. Choose a model from the menu and move your mouse along the fitted line or curve to read off the predicted probability at any number of hours. At 15 hours, the probit and logit models give the two probabilities we just computed.
     """)
@@ -451,7 +451,7 @@ def _(mo):
     \widehat{\text{Marginal effect}} = G\big(\hat{\beta}_0 + \hat{\beta}_1 (X_1 + 1) + \dots + \hat{\beta}_k X_k\big) - G\big(\hat{\beta}_0 + \hat{\beta}_1 X_1 + \dots + \hat{\beta}_k X_k\big).
     $$
 
-    Consider a test taker with 15 hours of practice. In the probit model, one more hour raises $\hat{z}$ from $-0.85$ to $-3.37 + 0.168 \times 16 = -0.68$, which we have rounded to two decimals so that we can use the table. The predicted probability rises from $\Phi(-0.85) = 0.1977$ to $\Phi(-0.68) = 0.2483$. The marginal effect of an hour of practice is therefore about $0.051$, an increase of roughly 5 percentage points.
+    Consider a test taker with 15 hours of practice. In the probit model, one more hour raises $\hat{z}$ from $-0.85$ to $-3.37 + 0.168 \times 16 = -0.68$. The predicted probability rises from $\Phi(-0.85) = 0.1977$ to $\Phi(-0.68) = 0.2483$. The marginal effect of an hour of practice is therefore about $0.051$, an increase of roughly 5 percentage points.
 
     Now consider a test taker with 10 hours of practice. One more hour raises $\hat{z}$ from $-1.69$ to $-1.52$, and the predicted probability from $\Phi(-1.69) = 0.0455$ to $\Phi(-1.52) = 0.0643$. The marginal effect is about $0.019$, an increase of only 2 percentage points. With so few hours of practice, the predicted probability of passing is still low and the probit curve is flatter. In the probit and logit models, a marginal effect therefore depends on the starting values. In the linear probability model, by contrast, it is 5.2 percentage points at every number of hours.
 
