@@ -112,4 +112,25 @@ areg wage stem, absorb(id) vce(cluster id)
 
 areg wage stem i.year, absorb(id) vce(cluster id)
 
+* Stata Tutorial 7
+
+use "`dataFolder'/econ3300_educ_income_2024.dta", clear
+generate highEarner = (earnings >= 64000)
+tabulate education highEarner, row
+
+regress highEarner education age, vce(robust)
+display _b[_cons] + _b[education] * 1 + _b[age] * 30
+display _b[_cons] + _b[education] * 4 + _b[age] * 50
+
+probit highEarner education age
+display normal(_b[_cons] + _b[education] * 1 + _b[age] * 30)
+
+logit highEarner education age
+display invlogit(_b[_cons] + _b[education] * 1 + _b[age] * 30)
+
+display invlogit(_b[_cons] + _b[education] * 2 + _b[age] * 40)
+display invlogit(_b[_cons] + _b[education] * 3 + _b[age] * 40)
+display invlogit(_b[_cons] + _b[education] * 4 + _b[age] * 40)
+
+
 

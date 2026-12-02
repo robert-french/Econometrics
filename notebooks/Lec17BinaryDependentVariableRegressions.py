@@ -118,22 +118,20 @@ def _(mo):
     <a id="sec1"></a>
     ## 17.1 The linear probability model
 
-    Every dependent variable we have studied so far has been a quantity, such as a wage, a test score, or a crop yield. Sometimes, however, we want to answer a yes-or-no question. Did a learner driver pass their driving test? Did a bank approve a loan? Did a worker accept a job offer? We record the answer as a *binary dependent variable*, equal to 1 for yes and 0 for no.
+    The dependent variables we have studied so far have been continuous. They have typically represented a quantity, such as a wage, a test score, or a crop yield. Sometimes, however, we want to answer a yes-or-no question. Did a learner driver pass their driving test? Did a bank approve a loan? Did a worker accept a job offer? We record the answer as a *binary dependent variable*, equal to 1 for yes and 0 for no.
 
-    Throughout this lecture, we use a simulated survey of 500 people who took a driving test. For each test taker, we observe two variables:
+    Throughout this lecture, we will use a survey of 500 people who took a driving test. For each test taker, we observe two variables:
 
-    - $\text{Pass}_i$ equals 1 if test taker $i$ passed the driving test and 0 if they failed.
+    - $\text{Pass}_i$ is a binary variable that equals 1 if test taker $i$ passed the driving test and 0 if they failed.
     - $\text{Hours}_i$ is the number of hours they practiced driving before the test.
 
-    In the survey, 44 percent of test takers passed, so the sample average of $\text{Pass}_i$ is 0.44. We would like to know how the probability of passing changes with the hours of practice. We can estimate this relationship by regressing $\text{Pass}_i$ on $\text{Hours}_i$ using OLS:
+    In the survey, 44 percent of test takers passed, so the sample average of the $\text{Pass}_i$ variable is 0.44. Suppose we would like to know how the probability of passing changes with the hours of practice. We can estimate this relationship by regressing $\text{Pass}_i$ on $\text{Hours}_i$ using OLS:
 
     $$
     \text{Pass}_i = \beta_0 + \beta_1 \, \text{Hours}_i + u_i .
     $$
 
-    With a binary dependent variable, we call this a *linear probability model*. The same reasoning that connects the sample average to the share who passed also applies at any given number of hours. In the population, the conditional expectation of a binary variable, $\mathbb{E}[Y \mid X]$, equals the probability that $Y = 1$ at that value of $X$.<sup><a id="fnref1" href="#fn1">1</a></sup>
-
-    At test taker $i$'s hours of practice, the height of the fitted line, $\hat{Y}_i$, gives the predicted probability that test taker $i$ passes. The slope of the regression line estimates how much that probability changes with each additional hour of practice. Multiplying the slope by 100 expresses the change in *percentage points*.
+    With a binary dependent variable, we call this a *linear probability model*.<sup><a id="fnref1" href="#fn1">1</a></sup> At test taker $i$'s hours of practice, the height of the fitted line, $\hat{Y}_i$, gives the predicted probability that test taker $i$ passes. The slope of the regression line estimates how much that probability changes with each additional hour of practice. Multiplying the slope by 100 expresses the change in percentage points.
 
     For the test takers in our survey, the estimated equation is
 
@@ -256,9 +254,7 @@ def _(mo):
     <a id="sec2"></a>
     ## 17.2 The probit and logit models
 
-    The linear probability model predicts the probability that $Y=1$ by fitting a straight line. Because the line has a constant slope, its predictions can rise above 1 or fall below 0. How can we adapt the model so that its predictions stay between 0 and 1?
-
-    To adapt the model, we start with the same linear combination of independent variables as before. We call it the *index* and denote it by $z$:
+    The linear probability model's predictions can fall outside the range from 0 to 1 because it fits a straight line, which has the same slope everywhere. To keep predicted probabilities between 0 and 1, we start with the same linear combination of independent variables as before. We call it the *index* and denote it by $z$:
 
     $$
     z = \beta_0 + \beta_1 X_1 + \dots + \beta_k X_k.
@@ -272,17 +268,17 @@ def _(mo):
 
     What should the function $G$ look like? First, its output must lie between 0 and 1. Second, it should rise with the score, since a higher score means that $Y=1$ is more likely.
 
-    An S-shaped curve meets both requirements. S-shaped curves start near 0, rise most steeply in the middle, and level off near 1. In our example, an extra hour of practice changes the predicted probability of passing the driver's test very little for someone who is almost certain to pass or fail. It makes a larger difference for someone in between. The probit and logit models each use a different S-shaped function for $G$.<sup><a id="fnref2" href="#fn2">2</a></sup>
+    A curve that meets both requirements starts near 0, rises most steeply in the middle, and levels off near 1, like a stretched letter S. This shape makes sense in our example. An extra hour of practice changes the probability of passing very little for someone who is almost certain to fail or almost certain to pass, and much more for someone in between. The probit and logit models each use a different S-shaped curve for $G$.<sup><a id="fnref2" href="#fn2">2</a></sup>
 
     ### <span style="color:#0b68cb">The probit model</span>
 
-    The *probit model* uses the standard normal cumulative distribution function (CDF), $\Phi$, as the $G$ function. We used the standard normal CDF to compute p-values in Lecture 4. Here we treat the index $z$ as a z-score, and $\Phi(z)$ gives the area under the standard normal curve to its left. For our test takers, the estimated model is
+    The *probit model* uses the standard normal cumulative distribution function (CDF), $\Phi$, as the $G$ function. We used the standard normal CDF to compute p-values in Lecture 4. Recall that $\Phi(z)$ is the area under the standard normal curve to the left of $z$. The probit model applies this function to the index. For our test takers, the estimated model is
 
     $$
     \widehat{\mathbb{P}}(\text{Pass} = 1 \mid \text{Hours}) = \Phi\big(-3.37 + 0.168 \, \text{Hours}\big).
     $$
 
-    Return to the test taker with 15 hours of practice. First, calculate the index, $\hat{z} = -3.37 + 0.168 \times 15 = -0.85$. Next, find the area to the left of $-0.85$ in the standard normal distribution. The table in the appendix to Lecture 4 gives $\Phi(-0.85) = 0.1977$. Our predicted probability of passing is therefore about 20 percent. That table lists only negative values of $z$. When the index is positive, use the symmetry of the standard normal curve, $\Phi(z) = 1 - \Phi(-z)$.
+    Return to the test taker with 15 hours of practice. First, calculate the index, $\hat{z} = -3.37 + 0.168 \times 15 = -0.85$. Next, find the area to the left of $-0.85$ in the standard normal distribution. The table in the appendix to Lecture 4 gives $\Phi(-0.85) = 0.1977$.<sup><a id="fnref3" href="#fn3">3</a></sup> Our predicted probability of passing is therefore about 20 percent.
 
     ### <span style="color:#0b68cb">The logit model</span>
 
@@ -449,17 +445,17 @@ def _(mo):
 
     In the linear probability model, the slope tells us directly how much the predicted probability changes for a one-unit increase in $X_1$, holding the other variables fixed. In probit and logit, $\beta_1$ gives the corresponding change in the index $z$. Because both choices of $G$ increase with $z$, the sign of the coefficient tells us the direction of the change in probability. In our example, the coefficients on hours are positive and so predict a higher probability of passing with more practice.
 
-    To know how much higher the probability of passing is as hours of practice increase, we must first choose a starting value for $X_1$ and the size of the increase, which we denote by $\Delta$. Hold the other variables fixed, compute the predicted probability at each value, and subtract the starting probability from the new one. The *marginal effect* of this discrete change is
+    In the probit and logit models, knowing how much higher the probability of passing is with more practice takes one more step. We must first choose starting values for the independent variables. Holding the other variables fixed, we compute the predicted probability at $X_1$ and at $X_1 + 1$, and subtract the first from the second. This difference is the *marginal effect* of $X_1$. It is the change in the predicted probability when $X_1$ increases by one unit:
 
     $$
-    \widehat{\text{Marginal effect}} = G\big(\hat{\beta}_0 + \hat{\beta}_1 (X_1 + \Delta) + \dots + \hat{\beta}_k X_k\big) - G\big(\hat{\beta}_0 + \hat{\beta}_1 X_1 + \dots + \hat{\beta}_k X_k\big).
+    \widehat{\text{Marginal effect}} = G\big(\hat{\beta}_0 + \hat{\beta}_1 (X_1 + 1) + \dots + \hat{\beta}_k X_k\big) - G\big(\hat{\beta}_0 + \hat{\beta}_1 X_1 + \dots + \hat{\beta}_k X_k\big).
     $$
 
-    Consider 5 additional hours of practice, from 15 to 20. In the probit model, $\hat{z}$ rises from $-0.85$ to $-3.37 + 0.168 \times 20 = -0.01$. The predicted probability rises from $\Phi(-0.85) = 0.1977$ to $\Phi(-0.01) = 0.4960$. Subtracting the starting probability gives a marginal effect of about $0.298$, an increase of roughly 30 percentage points.
+    Consider a test taker with 15 hours of practice. In the probit model, one more hour raises $\hat{z}$ from $-0.85$ to $-3.37 + 0.168 \times 16 = -0.68$, which we have rounded to two decimals so that we can use the table. The predicted probability rises from $\Phi(-0.85) = 0.1977$ to $\Phi(-0.68) = 0.2483$. The marginal effect of an hour of practice is therefore about $0.051$, an increase of roughly 5 percentage points.
 
-    Now consider the same 5-hour increase starting at 10 hours. The marginal effect is about $0.152$, an increase of only 15 percentage points. With so few hours of practice, the predicted probability of passing is still low and the probit curve is flatter. A marginal effect in either nonlinear model therefore depends on both the size of the change and the starting values. Report both.
+    Now consider a test taker with 10 hours of practice. One more hour raises $\hat{z}$ from $-1.69$ to $-1.52$, and the predicted probability from $\Phi(-1.69) = 0.0455$ to $\Phi(-1.52) = 0.0643$. The marginal effect is about $0.019$, an increase of only 2 percentage points. With so few hours of practice, the predicted probability of passing is still low and the probit curve is flatter. In the probit and logit models, a marginal effect therefore depends on the starting values. In the linear probability model, by contrast, it is 5.2 percentage points at every number of hours.
 
-    Use the chart at the end of Section 17.2 to compare the two 5-hour increases. For each model, read off the predicted probabilities at 10, 15, and 20 hours. Subtract the probabilities for each pair of neighboring values. Which model gives the same change over both intervals?
+    The same subtraction gives the change in the predicted probability for a larger increase. For example, 5 additional hours of practice, from 15 to 20, raise $\hat{z}$ from $-0.85$ to $-3.37 + 0.168 \times 20 = -0.01$. The predicted probability rises from $0.1977$ to $\Phi(-0.01) = 0.4960$, an increase of about 30 percentage points.
     """)
     return
 
@@ -478,9 +474,9 @@ def _(mo):
             "For probit and logit, explain how a cumulative distribution function turns "
             "the index into a probability. Compute the index, then use the standard normal "
             "table for probit or the logistic formula for logit. Interpret the sign and "
-            "statistical significance of the coefficient. To find the marginal effect of a "
-            "given increase, compare two predicted probabilities and explain why the "
-            "starting values matter."
+            "statistical significance of the coefficient. To find a marginal effect, compare "
+            "the predicted probabilities before and after a one-unit increase, and "
+            "explain why the starting values matter."
         ),
         title="Key terms and concepts",
         kind="info",
@@ -493,9 +489,19 @@ def _(mo):
     mo.md(r"""
     ---
 
-    <span id="fn1" style="display:block;font-size:0.9rem;">**1.** We can apply the expected value formula from Section 2.3 of Lecture 2 to the two possible outcomes. We get $\mathbb{E}[Y \mid X] = 0 \cdot \mathbb{P}(Y = 0 \mid X) + 1 \cdot \mathbb{P}(Y = 1 \mid X) = \mathbb{P}(Y = 1 \mid X)$. The linear probability model therefore models the probability that $Y = 1$ with the linear equation $\beta_0 + \beta_1 X$. <a href="#fnref1" title="Back to text">&#8617;</a></span>
+    <span id="fn1" style="display:block;font-size:0.9rem;">**1.** The same reasoning that connects the sample average of $Y$ to the share of students who pass the test also applies when we look only at students who study a given number of hours. In the population, the conditional expectation $\mathbb{E}[Y \mid X]$ is therefore the probability that a student who studies that many hours passes the test. To see why, recall that $Y = 0$ if the student fails the test and $Y = 1$ if the student passes. Applying the expected value formula from Section 2.3 of Lecture 2 to these two possible outcomes gives
+
+    $$
+    \mathbb{E}[Y \mid X]
+    = 0 \cdot \mathbb{P}(Y = 0 \mid X) + 1 \cdot \mathbb{P}(Y = 1 \mid X)
+    = \mathbb{P}(Y = 1 \mid X).
+    $$
+
+    The regression line $\beta_0 + \beta_1 X$ therefore models the probability that a student passes the test as a linear function of the number of hours they study. This is why we call it a *linear probability model*. <a href="#fnref1" title="Back to text">&#8617;</a></span>
 
     <span id="fn2" style="display:block;font-size:0.9rem;">**2.** Because $G$ is not a straight line, we cannot estimate the coefficients of the probit and logit models by OLS. Statistical software instead uses *maximum likelihood estimation*, which chooses the coefficients that make the pattern of zeros and ones we observe in the data as likely as possible. The details are beyond the scope of this course. The output looks like that of any other regression, with a coefficient estimate and a standard error for each independent variable, so we can test hypotheses and construct confidence intervals as before. <a href="#fnref2" title="Back to text">&#8617;</a></span>
+
+    <span id="fn3" style="display:block;font-size:0.9rem;">**3.** That table lists only negative values of $z$. For a positive index, note that the standard normal curve has the same shape on both sides of 0, so the area to the right of $z$ equals the area to the left of $-z$. Because the total area under the curve is 1, $\Phi(z) = 1 - \Phi(-z)$. For example, $\Phi(0.85) = 1 - \Phi(-0.85) = 1 - 0.1977 = 0.8023$. <a href="#fnref3" title="Back to text">&#8617;</a></span>
     """)
     return
 
@@ -520,7 +526,7 @@ def _(mo):
     )
     _p4 = mo.md(r"""The log-odds equal the index $z$. Holding the other variables fixed, a one-unit increase in $X_1$ changes the log-odds by $\beta_1$ and multiplies the odds by $e^{\beta_1}$. In our example, each additional hour of practice is associated with a 0.283 increase in the log-odds of passing. Since $e^{0.283} \approx 1.33$, the predicted *odds* of passing rise by about 33 percent at any starting number of hours. The corresponding change in *probability* depends on the starting number of hours, as we saw in Section 17.3.""")
 
-    _p5 = mo.md(r"""Applied studies, especially in medicine and public health, often report results in terms of odds or log-odds. Marginal effects let us express the same model's predictions in percentage points, which are often easier to interpret.""")
+    _p5 = mo.md(r"""Applied studies, especially in medicine and public health, often report results in terms of odds or log-odds. Marginal effects instead describe the same model through changes in the predicted probability, measured in percentage points, which are often easier to interpret.""")
 
     mo.accordion({
         "## Appendix": mo.vstack(

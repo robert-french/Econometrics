@@ -32,9 +32,9 @@ LECTURES. Problem set notebooks have no cross-links, so their dial only
 affects the homepage.
 """
 
-POSTED_THROUGH = 16
+POSTED_THROUGH = 17
 PSETS_POSTED_THROUGH = 10
-STATA_POSTED_THROUGH = 6
+STATA_POSTED_THROUGH = 7
 
 BASE_URL = "https://robert-french.github.io/Econometrics"
 
