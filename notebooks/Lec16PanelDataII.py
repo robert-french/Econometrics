@@ -65,7 +65,7 @@ def _(mo):
                     1. [Time fixed effects](#sec2)
                     1. [Two-way fixed effects](#sec3)
                     1. [Reading a panel regression table](#sec4)
-                17. <span class="soon">Binary Dependent Variable Regressions</span>
+                17. <a href="https://robert-french.github.io/Econometrics/apps/Lec17BinaryDependentVariableRegressions.html" target="_self">Binary Dependent Variable Regressions</a>
                 18. <span class="soon">Experiments</span>
                 19. <span class="soon">Quasi-Experiments</span>
                 """
@@ -82,7 +82,7 @@ def _(mo):
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec15PanelDataI.html" target="_self">← Lecture 15</a>'),
             mo.md('<a href="https://robert-french.github.io/Econometrics/pdf/Lec16PanelDataII.pdf" target="_blank">Download PDF</a>'),
-            mo.md('<span class="nav-soon">Lecture 17 (coming soon)</span>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec17BinaryDependentVariableRegressions.html" target="_self">Lecture 17 →</a>'),
         ],
         justify="space-between", align="center",
     )
@@ -966,7 +966,7 @@ def _(mo):
     mo.hstack(
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec15PanelDataI.html" target="_self">← Lecture 15</a>'),
-            mo.md('<span class="nav-soon">Lecture 17 (coming soon)</span>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec17BinaryDependentVariableRegressions.html" target="_self">Lecture 17 →</a>'),
         ],
         justify="space-between", align="center",
     )

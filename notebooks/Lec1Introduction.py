@@ -63,7 +63,7 @@ def _(mo):
                 14. <a href="https://robert-french.github.io/Econometrics/apps/Lec14InternalAndExternalValidity.html" target="_self">Internal and External Validity</a>
                 15. <a href="https://robert-french.github.io/Econometrics/apps/Lec15PanelDataI.html" target="_self">Panel Data I</a>
                 16. <a href="https://robert-french.github.io/Econometrics/apps/Lec16PanelDataII.html" target="_self">Panel Data II</a>
-                17. <span class="soon">Binary Dependent Variable Regressions</span>
+                17. <a href="https://robert-french.github.io/Econometrics/apps/Lec17BinaryDependentVariableRegressions.html" target="_self">Binary Dependent Variable Regressions</a>
                 18. <span class="soon">Experiments</span>
                 19. <span class="soon">Quasi-Experiments</span>
                 """

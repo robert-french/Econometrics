@@ -49,6 +49,7 @@ def _(mo):
                 4. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata4MultipleRegression.html" target="_self">Multiple Regression</a>
                 5. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata5NonlinearRegression.html" target="_self">Nonlinear Regression</a>
                 6. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata6PanelData.html" target="_self">Panel Data</a>
+                7. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata7BinaryDependentVariables.html" target="_self">Binary Dependent Variable Regressions</a>
                 """
             ),
         ],

@@ -48,6 +48,7 @@ def _(mo):
                     1. [A pooled regression](#sec3)
                     1. [Person fixed effects](#sec4)
                     1. [Year fixed effects](#sec5)
+                7. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata7BinaryDependentVariables.html" target="_self">Binary Dependent Variable Regressions</a>
                 """
             ),
         ],
@@ -61,7 +62,7 @@ def _(mo):
     mo.hstack(
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata5NonlinearRegression.html" target="_self">← Stata Tutorial 5</a>'),
-            mo.md('<a href="https://robert-french.github.io/Econometrics/" target="_self">Course home →</a>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata7BinaryDependentVariables.html" target="_self">Stata Tutorial 7 →</a>'),
         ],
         justify="space-between", align="center",
     )
@@ -330,7 +331,7 @@ def _(mo):
     mo.hstack(
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata5NonlinearRegression.html" target="_self">← Stata Tutorial 5</a>'),
-            mo.md('<a href="https://robert-french.github.io/Econometrics/" target="_self">Course home →</a>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata7BinaryDependentVariables.html" target="_self">Stata Tutorial 7 →</a>'),
         ],
         justify="space-between", align="center",
     )

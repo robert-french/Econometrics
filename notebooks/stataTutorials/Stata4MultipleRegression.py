@@ -47,6 +47,7 @@ def _(mo):
                     1. [Education as a categorical variable](#sec4)
                 5. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata5NonlinearRegression.html" target="_self">Nonlinear Regression</a>
                 6. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata6PanelData.html" target="_self">Panel Data</a>
+                7. <a href="https://robert-french.github.io/Econometrics/apps/stataTutorials/Stata7BinaryDependentVariables.html" target="_self">Binary Dependent Variable Regressions</a>
                 """
             ),
         ],

@@ -45,6 +45,7 @@ STATA_TUTORIALS = [
     (4, "Multiple Regression", "Stata4MultipleRegression"),
     (5, "Nonlinear Regression", "Stata5NonlinearRegression"),
     (6, "Panel Data", "Stata6PanelData"),
+    (7, "Binary Dependent Variable Regressions", "Stata7BinaryDependentVariables"),
 ]
 
 LECTURES = [
