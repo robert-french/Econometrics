@@ -33,7 +33,7 @@ affects the homepage.
 """
 
 POSTED_THROUGH = 17
-PSETS_POSTED_THROUGH = 10
+PSETS_POSTED_THROUGH = 11
 STATA_POSTED_THROUGH = 7
 
 BASE_URL = "https://robert-french.github.io/Econometrics"
