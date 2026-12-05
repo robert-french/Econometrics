@@ -131,7 +131,7 @@ def _(mo):
     \text{Pass}_i = \beta_0 + \beta_1 \, \text{Hours}_i + u_i .
     $$
 
-    With a binary dependent variable, we call this a *linear probability model*.<sup><a id="fnref1" href="#fn1">1</a></sup> At test taker $i$'s hours of practice, the height of the fitted line, $\hat{Y}_i$, gives the predicted *probability* that test taker $i$ passes. The slope of the regression line estimates how much that probability changes with each additional hour of practice. Multiplying the slope by 100 expresses the change in percentage points.
+    With a binary dependent variable, we call this a *linear probability model*. At test taker $i$'s hours of practice, the height of the fitted line, $\hat{Y}_i$, gives the predicted *probability* that test taker $i$ passes. In the appendix, we formally show why the height of the fitted line corresponds to the probability of passing. The slope of the regression line, $\beta_1$, estimates how much that probability changes with each additional hour of practice. Multiplying the slope by 100 expresses the change in percentage points.
 
     For the test takers in our survey, the estimated equation is
 
@@ -254,7 +254,7 @@ def _(mo):
     <a id="sec2"></a>
     ## 17.2 The probit and logit models
 
-    In the linear probability model, each additional hour of practice increases the predicted probability of passing the test by the same number of percentage points. If we extend that line far enough, the predicted probability can exceed 1 or fall below 0. The probit and logit models keep predicted probabilities between 0 and 1 by computing them in two steps. The first step is to combine the independent variables into a single number called the *index*, which we denote by $z$.
+    In the linear probability model, each additional hour of practice increases the predicted probability of passing the test by the same number of percentage points. If we extend that line far enough, the predicted probability can exceed 1 or fall below 0. The probit and logit models keep predicted probabilities between 0 and 1 by computing them in two steps. The first step is to combine the independent variables into a single number called the *index*, which we denote by $z$:
 
     $$
     z = \beta_0 + \beta_1 X_1 + \dots + \beta_k X_k.
@@ -266,9 +266,7 @@ def _(mo):
     \mathbb{P}(Y=1 \mid X_1,\dots,X_k) = G(z).
     $$
 
-    What should the function $G$ look like? First, its output must lie between 0 and 1. Second, it should rise with the score, since a higher score means that $Y=1$ is more likely.
-
-    A curve that meets both requirements starts near 0, rises most steeply in the middle, and levels off near 1, like a horizontally-stretched letter S. This shape makes sense in our example. An extra hour of practice changes the probability of passing very little for someone who is almost certain to fail or almost certain to pass, and much more for someone in between. The probit and logit models each use a different S-shaped curve for $G$.<sup><a id="fnref2" href="#fn2">2</a></sup>
+    What should the function $G$ look like? First, its output must lie between 0 and 1. Second, it should rise with the score, since a higher score means that $Y=1$ is more likely. A curve that meets both requirements starts near 0, rises most steeply in the middle, and levels off near 1, like a horizontally-stretched letter S. This shape makes sense in our example, where an extra hour of practice changes the probability of passing very little for someone who is almost certain to fail or almost certain to pass, and much more for someone in between. The probit and logit models each use a different S-shaped curve for $G$.
 
     ### <span style="color:#0b68cb">The probit model</span>
 
@@ -278,7 +276,7 @@ def _(mo):
     \widehat{\mathbb{P}}(\text{Pass} = 1 \mid \text{Hours}) = \Phi\big(-3.37 + 0.168 \, \text{Hours}\big).
     $$
 
-    Return to the test taker with 15 hours of practice. First, calculate the index, $\hat{z} = -3.37 + 0.168 \times 15 = -0.85$. Next, find the area to the left of $-0.85$ in the standard normal distribution. The table in the appendix to Lecture 4 gives $\Phi(-0.85) = 0.1977$.<sup><a id="fnref3" href="#fn3">3</a></sup> Our predicted probability of passing is therefore about 20 percent.
+    Return to the test taker with 15 hours of practice. First, calculate the index, $\hat{z} = -3.37 + 0.168 \times 15 = -0.85$. Next, find the area to the left of $-0.85$ in the standard normal distribution. The table in the appendix to Lecture 4 gives $\Phi(-0.85) = 0.1977$.<sup><a id="fnref1" href="#fn1">1</a></sup> Our predicted probability of passing is therefore about 20 percent.
 
     ### <span style="color:#0b68cb">The logit model</span>
 
@@ -302,25 +300,102 @@ def _(mo):
 
     The logit model predicts a 19 percent probability of passing, close to the 20 percent we obtained with the probit model. The coefficients on hours look quite different because the two models measure the index on different scales. To compare what the models say about the relationship between practice and passing probabilities, we can compare how much each model's predicted probability changes over the same increase in hours practiced.
 
-    The chart below shows the fitted models for our test takers. Choose a model from the menu and move your mouse along the fitted line or curve to read off the predicted probability at any number of hours. At 15 hours, the probit and logit models give the two probabilities we just computed.
+    The chart below shows the fitted models for our test takers. Choose a model from the menu and move your mouse along the fitted line or curve to read off the predicted probability at any number of hours. At 15 hours, the probit and logit models give the two probabilities we just computed. You can also move the sliders to choose your own values of $\beta_0$ and $\beta_1$ and see how the line or curve changes.<sup><a id="fnref2" href="#fn2">2</a></sup>
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
+    # The checkbox and the two sliders update each other, which marimo only
+    # allows through shared state. get_use_est says whether the chart uses the
+    # estimated coefficients; get_reset is bumped whenever the sliders must be
+    # rebuilt at the estimates. est_box mirrors the checkbox in a plain dict so
+    # the sliders can read it without depending on the state, which would
+    # rebuild them in the middle of a drag.
+    get_use_est, set_use_est = mo.state(True)
+    get_reset, set_reset = mo.state(0)
+    est_box = {"checked": True}
+    return est_box, get_reset, get_use_est, set_reset, set_use_est
+
+
+@app.cell(hide_code=True)
+def _(est_box, mo, set_use_est):
+    # Switching models rebuilds the sliders at the new model's estimates (they
+    # depend on model_pick) and checks the box again.
+    def _to_estimates(_):
+        est_box["checked"] = True
+        set_use_est(True)
+
     model_pick = mo.ui.dropdown(
         options=["Linear probability model", "Probit model", "Logit model"],
         value="Linear probability model",
         label="Which model should we fit?",
+        on_change=_to_estimates,
     )
     model_pick
     return (model_pick,)
 
 
 @app.cell(hide_code=True)
+def _(drv_fits, est_box, get_reset, mo, model_pick, set_use_est):
+    # Rebuilt, at the estimates, when the model changes or the box is checked
+    # again. This cell must not reference get_use_est (see the state cell).
+    get_reset()
+    _e0, _e1 = drv_fits[model_pick.value]
+    _lo0, _hi0, _lo1, _hi1 = {
+        "Linear probability model": (-1.0, 0.75, -0.05, 0.08),
+        "Probit model": (-5.5, 1.0, -0.10, 0.25),
+        "Logit model": (-8.0, 2.0, -0.15, 0.35),
+    }[model_pick.value]
+    # The upper limits on beta_0 are high enough that, with a negative beta_1,
+    # a downward-sloping line or curve still crosses the hours in the chart.
+
+    # The first slider move unchecks the box.
+    def _moved(_):
+        if est_box["checked"]:
+            est_box["checked"] = False
+            set_use_est(False)
+
+    b0_slider = mo.ui.slider(
+        start=_lo0, stop=_hi0, step=0.01, value=round(float(_e0), 2),
+        label=r"$\beta_0$", show_value=True, on_change=_moved,
+    )
+    b1_slider = mo.ui.slider(
+        start=_lo1, stop=_hi1, step=0.001, value=round(float(_e1), 3),
+        label=r"$\beta_1$", show_value=True, on_change=_moved,
+    )
+    return b0_slider, b1_slider
+
+
+@app.cell(hide_code=True)
+def _(est_box, get_use_est, mo, set_reset, set_use_est):
+    # Checking the box sends the sliders back to the estimates.
+    def _toggled(_checked):
+        est_box["checked"] = _checked
+        set_use_est(_checked)
+        if _checked:
+            set_reset(lambda _n: _n + 1)
+
+    use_est = mo.ui.checkbox(
+        value=get_use_est(),
+        label="Use the estimated coefficients",
+        on_change=_toggled,
+    )
+    return (use_est,)
+
+
+@app.cell(hide_code=True)
+def _(b0_slider, b1_slider, mo, use_est):
+    mo.hstack([use_est, b0_slider, b1_slider], justify="start", align="center", gap=2, wrap=True)
+    return
+
+
+@app.cell(hide_code=True)
 def _(
     alt,
+    b0_slider,
+    b1_slider,
     drv_bounds,
     drv_fits,
     drv_pts,
@@ -333,22 +408,36 @@ def _(
     np,
     pd,
     stats,
+    use_est,
 ):
     _pick = model_pick.value
-    _b0, _b1 = drv_fits[_pick]
+    _e0, _e1 = drv_fits[_pick]
+    # With the box checked, the chart uses the exact estimates, so the readout
+    # matches the numbers quoted in the text. Otherwise it follows the sliders.
+    _own = not use_est.value
+    if _own:
+        _b0, _b1 = round(b0_slider.value, 2) + 0.0, round(b1_slider.value, 3) + 0.0
+    else:
+        _b0, _b1 = _e0, _e1
 
-    def _predict(_r):
-        _z = _b0 + _b1 * _r
+    def _predict(_r, _c0, _c1):
+        _z = _c0 + _c1 * _r
         if _pick == "Probit model":
             return stats.norm.cdf(_z)
         if _pick == "Logit model":
             return 1.0 / (1.0 + np.exp(-_z))
         return _z
 
-    # The fitted model on a fine grid of hours. The same grid drives the
-    # mouse-over readout, which is handled entirely in the browser.
+    # The model on a fine grid of hours. The same grid drives the mouse-over
+    # readout, which is handled entirely in the browser.
     _g = np.round(np.arange(8.0, 32.0001, 0.1), 1)
-    _p = _predict(_g)
+    _p = _predict(_g, _b0, _b1)
+    # The estimated model, drawn for reference while the sliders are in use.
+    _ref = (
+        alt.Chart(pd.DataFrame({"hours": _g, "p": _predict(_g, _e0, _e1)}))
+        .mark_line(color="#6b7280", size=2, strokeDash=[7, 4], clip=True)
+        .encode(x=alt.X("hours:Q", scale=drv_xsc), y=alt.Y("p:Q", scale=drv_ysc))
+    )
     _grid = pd.DataFrame({
         "hours": _g,
         "p": _p,
@@ -400,10 +489,36 @@ def _(
     )
 
     _chart = alt.layer(
-        drv_bounds, drv_pts, _curve, _vline, _hline, _dot, _readout, _catch
+        drv_bounds, drv_pts, *([_ref] if _own else []),
+        _curve, _vline, _hline, _dot, _readout, _catch,
     ).properties(width=560, height=360)
 
-    if _pick == "Linear probability model":
+    if _own:
+        # The student's own values: no hats, since these are not estimates.
+        _shape = "line" if _pick == "Linear probability model" else "curve"
+        _rhs = (
+            f"{_b0:.2f} {'+' if _b1 >= 0 else '-'} {abs(_b1):.3f}"
+            + r" \, \text{Hours}"
+        )
+        _lhs = r"\mathbb{P}(\text{Pass} = 1 \mid \text{Hours}) = "
+        if _pick == "Linear probability model":
+            _eq = "$" + _lhs + _rhs + "$"
+            _half = (0.5 - _b0) / _b1 if _b1 != 0 else None
+        elif _pick == "Probit model":
+            _eq = "$" + _lhs + r"\Phi(" + _rhs + ")$"
+            _half = -_b0 / _b1 if _b1 != 0 else None
+        else:
+            _eq = "$" + _lhs + r"\text{Logistic}(" + _rhs + ")$"
+            _half = -_b0 / _b1 if _b1 != 0 else None
+        _msg = (
+            rf"The orange {_shape} uses the values of $\beta_0$ and $\beta_1$ you chose, "
+            f"and the grey dashed {_shape} uses the estimated coefficients."
+        )
+        if _half is not None and 8.0 <= _half <= 32.0:
+            _msg += (
+                f" Your {_shape} gives a probability of 0.5 at {_half:.1f} hours of practice."
+            )
+    elif _pick == "Linear probability model":
         _eq = rf"$\widehat{{\text{{Pass}}}} = {_b0:.2f} + {_b1:.3f} \, \text{{Hours}}$"
         _msg = (
             f"The fitted line predicts a probability below 0 with fewer than about "
@@ -489,19 +604,9 @@ def _(mo):
     mo.md(r"""
     ---
 
-    <span id="fn1" style="display:block;font-size:0.9rem;">**1.** The same reasoning that connects the sample average of $Y$ to the share of students who pass the test also applies when we look only at students who study a given number of hours. In the population, the conditional expectation $\mathbb{E}[Y \mid X]$ is therefore the probability that a student who studies that many hours passes the test. To see why, recall that $Y = 0$ if the student fails the test and $Y = 1$ if the student passes. Applying the expected value formula from Section 2.3 of Lecture 2 to these two possible outcomes gives
-
-    $$
-    \mathbb{E}[Y \mid X]
-    = 0 \cdot \mathbb{P}(Y = 0 \mid X) + 1 \cdot \mathbb{P}(Y = 1 \mid X)
-    = \mathbb{P}(Y = 1 \mid X).
-    $$
-
-    The regression line $\beta_0 + \beta_1 X$ therefore models the probability that a student passes the test as a linear function of the number of hours they study. This is why we call it a *linear probability model*. <a href="#fnref1" title="Back to text">&#8617;</a></span>
+    <span id="fn1" style="display:block;font-size:0.9rem;">**1.** That table lists only negative values of $z$. For a positive index, note that the standard normal curve has the same shape on both sides of 0, so the area to the right of $z$ equals the area to the left of $-z$. Because the total area under the curve is 1, $\Phi(z) = 1 - \Phi(-z)$. For example, $\Phi(0.85) = 1 - \Phi(-0.85) = 1 - 0.1977 = 0.8023$. <a href="#fnref1" title="Back to text">&#8617;</a></span>
 
     <span id="fn2" style="display:block;font-size:0.9rem;">**2.** Because $G$ is not a straight line, we cannot estimate the coefficients of the probit and logit models by OLS. Statistical software instead uses *maximum likelihood estimation*, which chooses the coefficients that make the pattern of zeros and ones we observe in the data as likely as possible. The details are beyond the scope of this course. The output looks like that of any other regression, with a coefficient estimate and a standard error for each independent variable, so we can test hypotheses and construct confidence intervals as before. <a href="#fnref2" title="Back to text">&#8617;</a></span>
-
-    <span id="fn3" style="display:block;font-size:0.9rem;">**3.** That table lists only negative values of $z$. For a positive index, note that the standard normal curve has the same shape on both sides of 0, so the area to the right of $z$ equals the area to the left of $-z$. Because the total area under the curve is 1, $\Phi(z) = 1 - \Phi(-z)$. For example, $\Phi(0.85) = 1 - \Phi(-0.85) = 1 - 0.1977 = 0.8023$. <a href="#fnref3" title="Back to text">&#8617;</a></span>
     """)
     return
 
@@ -513,6 +618,12 @@ def _(mo):
     # rendered as \displaystyle inline math in a styled block instead of $$
     # display math, whose default margins are too large inside the accordion.
     _bonus = mo.md(r"""This appendix is optional and will not be tested.""")
+
+    _a1 = mo.md(r"""**Why the fitted line gives a probability.** The same reasoning that connects the sample average of $Y$ to the share of test takers who pass the test also applies when we look only at test takers who practice a given number of hours. In the population, the conditional expectation $\mathbb{E}[Y \mid X]$ is therefore the probability that a test taker who practices that many hours passes the test. To see why, recall that $Y = 0$ if the test taker fails the test and $Y = 1$ if the test taker passes. Applying the expected value formula from Section 2.3 of Lecture 2 to these two possible outcomes gives""")
+    _eqa = mo.md(
+        r"""<span style='display:block;text-align:center;margin:0.8rem auto 0.25rem;'>$\displaystyle \mathbb{E}[Y \mid X] = 0 \cdot \mathbb{P}(Y = 0 \mid X) + 1 \cdot \mathbb{P}(Y = 1 \mid X) = \mathbb{P}(Y = 1 \mid X).$</span>"""
+    )
+    _a2 = mo.md(r"""The regression line $\beta_0 + \beta_1 X$ therefore models the probability that a test taker passes the test as a linear function of the number of hours they practice. This is why we call it a *linear probability model*.""")
 
     _p1 = mo.md(r"""**Odds and log-odds.** We used differences in predicted probabilities to interpret the logit model in Section 17.3. To interpret the coefficient itself, it helps to express the same probabilities in terms of *odds*. To find the odds of an event, divide the probability that it happens by the probability that it does not.""")
     _eq1 = mo.md(
@@ -530,7 +641,7 @@ def _(mo):
 
     mo.accordion({
         "## Appendix": mo.vstack(
-            [_bonus, _p1, _eq1, _p2, _p3, _eq2, _p4, _p5],
+            [_bonus, _a1, _eqa, _a2, _p1, _eq1, _p2, _p3, _eq2, _p4, _p5],
             gap=1,
         ),
     })
