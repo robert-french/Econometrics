@@ -61,7 +61,7 @@ LECTURE_GROUPS = (
     ("Internal and External Validity", 14, 14),
     ("Panel Data", 15, 16),
     ("Binary Dependent Variables", 17, 17),
-    ("Additional Topics: Experiments and Quasi-Experiments", 18, 19),
+    ("Additional Topics: Randomized Experiments and Quasi-Experiments", 18, 19),
 )
 
 
