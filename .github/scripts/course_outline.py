@@ -32,7 +32,7 @@ LECTURES. Problem set notebooks have no cross-links, so their dial only
 affects the homepage.
 """
 
-POSTED_THROUGH = 17
+POSTED_THROUGH = 18
 PSETS_POSTED_THROUGH = 12
 STATA_POSTED_THROUGH = 7
 
