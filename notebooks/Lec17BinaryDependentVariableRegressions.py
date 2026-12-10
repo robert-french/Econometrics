@@ -66,7 +66,7 @@ def _(mo):
                     1. [The linear probability model](#sec1)
                     1. [The probit and logit models](#sec2)
                     1. [Marginal effects](#sec3)
-                18. <span class="soon">Experiments</span>
+                18. <a href="https://robert-french.github.io/Econometrics/apps/Lec18RandomizedExperiments.html" target="_self">Randomized Experiments</a>
                 19. <span class="soon">Quasi-Experiments</span>
                 """
             ),
@@ -82,7 +82,7 @@ def _(mo):
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec16PanelDataII.html" target="_self">← Lecture 16</a>'),
             mo.md('<a href="https://robert-french.github.io/Econometrics/pdf/Lec17BinaryDependentVariableRegressions.pdf" target="_blank">Download PDF</a>'),
-            mo.md('<span class="nav-soon">Lecture 18 (coming soon)</span>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec18RandomizedExperiments.html" target="_self">Lecture 18 →</a>'),
         ],
         justify="space-between", align="center",
     )
@@ -653,7 +653,7 @@ def _(mo):
     mo.hstack(
         [
             mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec16PanelDataII.html" target="_self">← Lecture 16</a>'),
-            mo.md('<span class="nav-soon">Lecture 18 (coming soon)</span>'),
+            mo.md('<a href="https://robert-french.github.io/Econometrics/apps/Lec18RandomizedExperiments.html" target="_self">Lecture 18 →</a>'),
         ],
         justify="space-between", align="center",
     )
