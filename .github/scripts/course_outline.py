@@ -66,6 +66,6 @@ LECTURES = [
     (15, "Panel Data I", "Lec15PanelDataI"),
     (16, "Panel Data II", "Lec16PanelDataII"),
     (17, "Binary Dependent Variable Regressions", "Lec17BinaryDependentVariableRegressions"),
-    (18, "Randomized Experiments", "Lec18RandomizedExperiments"),
+    (18, "Experiments", "Lec18RandomizedExperiments"),
     (19, "Quasi-Experiments", None),
 ]

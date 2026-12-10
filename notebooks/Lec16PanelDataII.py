@@ -66,7 +66,7 @@ def _(mo):
                     1. [Two-way fixed effects](#sec3)
                     1. [Reading a panel regression table](#sec4)
                 17. <a href="https://robert-french.github.io/Econometrics/apps/Lec17BinaryDependentVariableRegressions.html" target="_self">Binary Dependent Variable Regressions</a>
-                18. <a href="https://robert-french.github.io/Econometrics/apps/Lec18RandomizedExperiments.html" target="_self">Randomized Experiments</a>
+                18. <a href="https://robert-french.github.io/Econometrics/apps/Lec18RandomizedExperiments.html" target="_self">Experiments</a>
                 19. <span class="soon">Quasi-Experiments</span>
                 """
             ),

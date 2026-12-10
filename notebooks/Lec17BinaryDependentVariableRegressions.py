@@ -66,7 +66,7 @@ def _(mo):
                     1. [The linear probability model](#sec1)
                     1. [The probit and logit models](#sec2)
                     1. [Marginal effects](#sec3)
-                18. <a href="https://robert-french.github.io/Econometrics/apps/Lec18RandomizedExperiments.html" target="_self">Randomized Experiments</a>
+                18. <a href="https://robert-french.github.io/Econometrics/apps/Lec18RandomizedExperiments.html" target="_self">Experiments</a>
                 19. <span class="soon">Quasi-Experiments</span>
                 """
             ),
